@@ -423,23 +423,69 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.m
  const brandRing = new THREE.Group();
  rotor.add(brandRing);
  const wordCanvas = document.createElement('canvas');
- wordCanvas.width = 1400; wordCanvas.height = 300;
+ wordCanvas.width = 1600; wordCanvas.height = 420;
  const wordCtx = wordCanvas.getContext('2d');
+
+ // A single flowing banner carries the complete word around the rotor.
+ // The gently waved top and bottom edges make it read as a flag, not a flat label.
+ const flag = new Path2D();
+ flag.moveTo(55,105);
+ flag.bezierCurveTo(410,72,760,140,1110,92);
+ flag.quadraticCurveTo(1320,68,1545,112);
+ flag.lineTo(1518,305);
+ flag.bezierCurveTo(1190,268,850,344,520,292);
+ flag.quadraticCurveTo(265,260,55,302);
+ flag.closePath();
+ wordCtx.save();
+ wordCtx.shadowColor = 'rgba(0,12,30,.42)';
+ wordCtx.shadowBlur = 28; wordCtx.shadowOffsetY = 16;
+ const flagGradient = wordCtx.createLinearGradient(0,70,0,340);
+ flagGradient.addColorStop(0,'rgba(8,83,133,.96)');
+ flagGradient.addColorStop(.48,'rgba(8,125,183,.94)');
+ flagGradient.addColorStop(1,'rgba(4,48,86,.97)');
+ wordCtx.fillStyle = flagGradient;
+ wordCtx.fill(flag);
+ wordCtx.restore();
+
+ // Soft fabric sheen and flowing folds.
+ wordCtx.save();
+ wordCtx.clip(flag);
+ const sheen = wordCtx.createLinearGradient(0,90,0,330);
+ sheen.addColorStop(0,'rgba(183,235,255,.32)');
+ sheen.addColorStop(.38,'rgba(255,255,255,.025)');
+ sheen.addColorStop(1,'rgba(0,12,35,.28)');
+ wordCtx.fillStyle = sheen; wordCtx.fillRect(40,65,1520,300);
+ for(let i=0;i<9;i++){
+   const x=90+i*175;
+   wordCtx.beginPath();
+   wordCtx.moveTo(x,75);
+   wordCtx.bezierCurveTo(x+65,155,x-35,245,x+35,335);
+   wordCtx.strokeStyle=i%2?'rgba(210,245,255,.075)':'rgba(0,20,45,.13)';
+   wordCtx.lineWidth=28; wordCtx.stroke();
+ }
+ wordCtx.restore();
+
+ // Fine illuminated stitching gives the banner a finished edge.
+ wordCtx.beginPath();
+ wordCtx.moveTo(55,105); wordCtx.bezierCurveTo(410,72,760,140,1110,92); wordCtx.quadraticCurveTo(1320,68,1545,112);
+ wordCtx.moveTo(55,302); wordCtx.bezierCurveTo(265,260,520,292,850,315); wordCtx.bezierCurveTo(1190,268,1320,280,1518,305);
+ wordCtx.strokeStyle='rgba(190,239,255,.65)'; wordCtx.lineWidth=5; wordCtx.stroke();
+
  wordCtx.font = '800 190px Arial, sans-serif';
  wordCtx.textAlign = 'center'; wordCtx.textBaseline = 'middle';
- wordCtx.shadowColor = '#55c9ff'; wordCtx.shadowBlur = 30;
- wordCtx.lineWidth = 5; wordCtx.strokeStyle = 'rgba(36,155,210,.8)';
- wordCtx.strokeText('KLIMAATIDEE',700,150);
- wordCtx.fillStyle = '#e4f8ff';
- wordCtx.fillText('KLIMAATIDEE',700,150);
+ wordCtx.shadowColor = '#7bdcff'; wordCtx.shadowBlur = 24;
+ wordCtx.lineWidth = 3; wordCtx.strokeStyle = 'rgba(3,43,75,.7)';
+ wordCtx.strokeText('KLIMAATIDEE',800,207);
+ wordCtx.fillStyle = '#f1fbff';
+ wordCtx.fillText('KLIMAATIDEE',800,207);
  const wordTexture = new THREE.CanvasTexture(wordCanvas);
  wordTexture.colorSpace = THREE.SRGBColorSpace;
  const wordMaterial = new THREE.SpriteMaterial({
    map:wordTexture, transparent:true, depthWrite:false,
-   depthTest:false, blending:THREE.AdditiveBlending
+   depthTest:false, blending:THREE.NormalBlending
  });
  const wordSprite = new THREE.Sprite(wordMaterial);
- wordSprite.scale.set(3.35,.72,1);
+ wordSprite.scale.set(3.9,1.02,1);
  const orbitRadius = 3.38;
  brandRing.add(wordSprite);
  // Start at the front of the orbit; the full word moves as one object.
@@ -461,9 +507,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.m
  function animate(){
    if(!reduced){
      rotor.rotation.y += .0021;
-     // Counter-rotate the horizontal brand ring so its orbit reads clockwise
+     // Rotate the horizontal brand ring in the opposite direction so its orbit reads clockwise
      // relative to the airflow rotor from the viewer's perspective.
-     brandRing.rotation.y -= .0042;
+     brandRing.rotation.y += .0042;
      rotor.rotation.x = .18 + Math.sin(frame*.003)*.055;
      rotor.rotation.z = Math.sin(frame*.0017)*.035;
      frame++;
