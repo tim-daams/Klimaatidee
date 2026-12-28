@@ -417,127 +417,44 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.m
  halo.rotation.set(.85,.2,.3); rotor.add(halo);
  const halo2=halo.clone(); halo2.scale.set(.82,1.08,.82); halo2.rotation.set(1.25,.65,-.3); rotor.add(halo2);
 
- // A curved 3D fabric banner wraps around the airflow rotor.
- // It follows the circular XZ path and ripples gently like a real flag.
- const brandRing = new THREE.Group();
- rotor.add(brandRing);
+ // Concept 5: a luminous airflow halo replaces the fabric banner.
+ // Layered translucent rings create a clean, energetic glow around the rotor.
+ const airflowGlow = new THREE.Group();
+ rotor.add(airflowGlow);
 
- const flagCanvas = document.createElement('canvas');
- flagCanvas.width = 1600; flagCanvas.height = 420;
- const flagCtx = flagCanvas.getContext('2d');
-
- const flagShape = new Path2D();
- flagShape.moveTo(55,105);
- flagShape.bezierCurveTo(410,72,760,140,1110,92);
- flagShape.quadraticCurveTo(1320,68,1545,112);
- flagShape.lineTo(1518,305);
- flagShape.bezierCurveTo(1190,268,850,344,520,292);
- flagShape.quadraticCurveTo(265,260,55,302);
- flagShape.closePath();
-
- flagCtx.save();
- flagCtx.shadowColor='rgba(0,12,30,.4)';
- flagCtx.shadowBlur=26; flagCtx.shadowOffsetY=14;
- const flagGradient=flagCtx.createLinearGradient(0,70,0,340);
- flagGradient.addColorStop(0,'rgba(8,83,133,.34)');
- flagGradient.addColorStop(.48,'rgba(8,125,183,.48)');
- flagGradient.addColorStop(1,'rgba(4,48,86,.3)');
- flagCtx.fillStyle=flagGradient; flagCtx.fill(flagShape);
- flagCtx.restore();
-
- flagCtx.save();
- flagCtx.clip(flagShape);
- const sheen=flagCtx.createLinearGradient(0,85,0,340);
- sheen.addColorStop(0,'rgba(183,235,255,.34)');
- sheen.addColorStop(.4,'rgba(255,255,255,.035)');
- sheen.addColorStop(1,'rgba(0,12,35,.3)');
- flagCtx.fillStyle=sheen; flagCtx.fillRect(40,65,1520,300);
- for(let i=0;i<10;i++){
-   const x=75+i*165;
-   flagCtx.beginPath();
-   flagCtx.moveTo(x,65);
-   flagCtx.bezierCurveTo(x+70,150,x-35,245,x+40,345);
-   flagCtx.strokeStyle=i%2?'rgba(210,245,255,.09)':'rgba(0,20,45,.15)';
-   flagCtx.lineWidth=25; flagCtx.stroke();
- }
- flagCtx.restore();
-
- flagCtx.beginPath();
- flagCtx.moveTo(55,105); flagCtx.bezierCurveTo(410,72,760,140,1110,92); flagCtx.quadraticCurveTo(1320,68,1545,112);
- flagCtx.moveTo(55,302); flagCtx.bezierCurveTo(265,260,520,292,850,315); flagCtx.bezierCurveTo(1190,268,1320,280,1518,305);
- flagCtx.strokeStyle='rgba(190,239,255,.7)'; flagCtx.lineWidth=5; flagCtx.stroke();
-
- flagCtx.font='800 190px Arial,sans-serif';
- flagCtx.textAlign='center'; flagCtx.textBaseline='middle';
- flagCtx.shadowColor='#7bdcff'; flagCtx.shadowBlur=24;
- flagCtx.lineWidth=3; flagCtx.strokeStyle='rgba(3,43,75,.8)';
- flagCtx.strokeText('KLIMAATIDEE',800,207);
- flagCtx.fillStyle='#f1fbff'; flagCtx.fillText('KLIMAATIDEE',800,207);
-
- const flagTexture=new THREE.CanvasTexture(flagCanvas);
- flagTexture.colorSpace=THREE.SRGBColorSpace;
- flagTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
-
- // The reverse face is deliberately plain: the flag has one readable
- // branded side only. No mirrored or upside-down lettering can show
- // through the transparent airflow rotor from the opposite side.
-
- const uSteps=100, vSteps=14, flagPositions=[], flagUvs=[], flagIndices=[];
- const flagRadius=3.22, flagArc=1.48, flagHeight=1.02;
- for(let i=0;i<=uSteps;i++){
-   const u=i/uSteps;
-   for(let j=0;j<=vSteps;j++){
-     const v=j/vSteps;
-     const angle=(u-.5)*flagArc;
-     const radius=flagRadius;
-     flagPositions.push(radius*Math.sin(angle),(v-.5)*flagHeight,radius*Math.cos(angle));
-     flagUvs.push(u,v);
-   }
- }
- for(let i=0;i<uSteps;i++) for(let j=0;j<vSteps;j++){
-   const a=i*(vSteps+1)+j, b=a+vSteps+1;
-   flagIndices.push(a,b,a+1,b,b+1,a+1);
- }
- const flagGeometry=new THREE.BufferGeometry();
- flagGeometry.setAttribute('position',new THREE.Float32BufferAttribute(flagPositions,3));
- flagGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(flagUvs,2));
- flagGeometry.setIndex(flagIndices);
- flagGeometry.computeVertexNormals();
-
- const frontFlagMaterial=new THREE.MeshPhysicalMaterial({
-   map:flagTexture, transparent:true, side:THREE.FrontSide,
-   roughness:.72, metalness:.08, clearcoat:.25, clearcoatRoughness:.5,
-   depthWrite:false
+ const glowMaterials = [
+   new THREE.MeshBasicMaterial({color:0x42c8ff,transparent:true,opacity:.58, blending:THREE.AdditiveBlending,depthWrite:false}),
+   new THREE.MeshBasicMaterial({color:0x8be8ff,transparent:true,opacity:.34, blending:THREE.AdditiveBlending,depthWrite:false}),
+   new THREE.MeshBasicMaterial({color:0x087fc4,transparent:true,opacity:.42, blending:THREE.AdditiveBlending,depthWrite:false})
+ ];
+ const glowRings = [
+   {radius:3.18,tube:.045,rotation:[.55,.12,.18],scale:[1.08,.82,1]},
+   {radius:3.38,tube:.018,rotation:[1.18,.72,-.34],scale:[.92,1.05,.9]},
+   {radius:2.96,tube:.026,rotation:[.9,-.48,.62],scale:[1.12,.78,1.04]}
+ ];
+ glowRings.forEach((spec,i)=>{
+   const ring = new THREE.Mesh(
+     new THREE.TorusGeometry(spec.radius,spec.tube,10,220),
+     glowMaterials[i]
+   );
+   ring.rotation.set(...spec.rotation);
+   ring.scale.set(...spec.scale);
+   airflowGlow.add(ring);
  });
- const backFlagMaterial=new THREE.MeshPhysicalMaterial({
-   color:0x168ac0, transparent:true, opacity:.34, side:THREE.BackSide,
-   roughness:.82, metalness:.04, clearcoat:.12,
-   depthWrite:false
- });
- const flagFront=new THREE.Mesh(flagGeometry,frontFlagMaterial);
- const flagBack=new THREE.Mesh(flagGeometry,backFlagMaterial);
- brandRing.add(flagFront,flagBack);
- brandRing.rotation.y=0;
 
- function animateFlag(time){
-   const positions=flagGeometry.attributes.position;
-   for(let i=0;i<=uSteps;i++){
-     const u=i/uSteps;
-     for(let j=0;j<=vSteps;j++){
-       const v=j/vSteps;
-       const index=i*(vSteps+1)+j;
-       const angle=(u-.5)*flagArc;
-       const edgeFade=.28+.72*Math.sin(Math.PI*u);
-       const waveA=Math.sin(u* Math.PI*3.1-time*1.35 + v*2.1)*.052*edgeFade;
-       const waveB=Math.sin(u*Math.PI*6.2-time*1.9)*.018;
-       const radius=flagRadius+waveA+waveB;
-       const vertical=(v-.5)*flagHeight + Math.sin(u*Math.PI*3.2-time*1.45)*.065*edgeFade*Math.sin(v*Math.PI);
-       positions.setXYZ(index,radius*Math.sin(angle),vertical,radius*Math.cos(angle));
-     }
-   }
-   positions.needsUpdate=true;
-   flagGeometry.computeVertexNormals();
+ // Small luminous particles travel along the halo to suggest moving air.
+ const particleCount=42, particlePositions=[];
+ for(let i=0;i<particleCount;i++){
+   const a=i/particleCount*Math.PI*2;
+   particlePositions.push(3.2*Math.cos(a),.12*Math.sin(a*2),3.2*Math.sin(a));
  }
+ const particleGeometry=new THREE.BufferGeometry();
+ particleGeometry.setAttribute('position',new THREE.Float32BufferAttribute(particlePositions,3));
+ const particles=new THREE.Points(
+   particleGeometry,
+   new THREE.PointsMaterial({color:0xb8f1ff,size:.055,transparent:true,opacity:.78,blending:THREE.AdditiveBlending,depthWrite:false})
+ );
+ airflowGlow.add(particles);
 
  function place(){
    const w=window.innerWidth, h=window.innerHeight;
@@ -554,9 +471,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.m
  function animate(){
    if(!reduced){
      rotor.rotation.y += .0021;
-     // The complete fabric banner circles the rotor in the chosen direction.
-     brandRing.rotation.y += .0042;
-     animateFlag(frame*.016);
+     // The glowing airflow halo slowly orbits the fan.
+     airflowGlow.rotation.y += .0032;
+     airflowGlow.rotation.z = Math.sin(frame*.006)*.035;
+     particles.rotation.y -= .006;
      rotor.rotation.x = .18 + Math.sin(frame*.003)*.055;
      rotor.rotation.z = Math.sin(frame*.0017)*.035;
      frame++;
