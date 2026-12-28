@@ -417,6 +417,46 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.m
  halo.rotation.set(.85,.2,.3); rotor.add(halo);
  const halo2=halo.clone(); halo2.scale.set(.82,1.08,.82); halo2.rotation.set(1.25,.65,-.3); rotor.add(halo2);
 
+ // Orbiting 3D brand lettering: each character follows a circular path
+ // around the airflow emblem and inherits its rotation and perspective.
+ const brandRing = new THREE.Group();
+ rotor.add(brandRing);
+ const brandText = 'KLIMAATIDEE';
+ const glyphs = [];
+ const fontCanvas = document.createElement('canvas');
+ const fontCtx = fontCanvas.getContext('2d');
+ fontCtx.font = '800 112px Arial, sans-serif';
+ for (const char of brandText) {
+   const metrics = fontCtx.measureText(char);
+   glyphs.push({char, width: metrics.width});
+ }
+ const totalWidth = glyphs.reduce((sum,g)=>sum+g.width,0);
+ let cursor = 0;
+ glyphs.forEach((g,index)=>{
+   const canvas = document.createElement('canvas');
+   canvas.width = 256; canvas.height = 256;
+   const ctx = canvas.getContext('2d');
+   ctx.font = '800 150px Arial, sans-serif';
+   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+   ctx.shadowColor = '#55c9ff'; ctx.shadowBlur = 22;
+   ctx.fillStyle = '#d8f5ff';
+   ctx.fillText(g.char,128,128);
+   const texture = new THREE.CanvasTexture(canvas);
+   texture.colorSpace = THREE.SRGBColorSpace;
+   const material = new THREE.SpriteMaterial({
+     map:texture, transparent:true, depthWrite:false,
+     blending:THREE.AdditiveBlending
+   });
+   const sprite = new THREE.Sprite(material);
+   const angle = (cursor + g.width/2) / totalWidth * Math.PI*2 - Math.PI/2;
+   const radius = 3.38;
+   sprite.position.set(Math.cos(angle)*radius,Math.sin(angle)*radius,.16);
+   sprite.scale.set(.42 + .12*(g.width/112),.42,1);
+   sprite.rotation.z = angle + Math.PI/2;
+   brandRing.add(sprite);
+   cursor += g.width;
+ });
+
  function place(){
    const w=window.innerWidth, h=window.innerHeight;
    camera.aspect=w/h; camera.updateProjectionMatrix();
