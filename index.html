@@ -417,59 +417,100 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.m
  halo.rotation.set(.85,.2,.3); rotor.add(halo);
  const halo2=halo.clone(); halo2.scale.set(.82,1.08,.82); halo2.rotation.set(1.25,.65,-.3); rotor.add(halo2);
 
- // Concept 5: retain the five-blade fan and add a luminous airflow ring.
- // The Klimaatidee wordmark travels around that ring as a curved 3D band.
+ // Concept 5: luminous airflow ring with the complete KLIMAATIDEE word
+ // travelling around the fan on a curved, readable 3D ribbon.
  const brandRing = new THREE.Group();
  rotor.add(brandRing);
 
- const ringCanvas=document.createElement('canvas');
- ringCanvas.width=2048; ringCanvas.height=512;
- const ringCtx=ringCanvas.getContext('2d');
- const ringGrad=ringCtx.createLinearGradient(0,0,0,512);
- ringGrad.addColorStop(0,'rgba(78,205,250,.12)');
- ringGrad.addColorStop(.28,'rgba(37,161,222,.48)');
- ringGrad.addColorStop(.52,'rgba(133,229,255,.62)');
- ringGrad.addColorStop(.78,'rgba(20,123,190,.42)');
- ringGrad.addColorStop(1,'rgba(78,205,250,.10)');
- ringCtx.fillStyle=ringGrad;
- ringCtx.fillRect(0,0,2048,512);
- ringCtx.font='800 190px Arial,sans-serif';
- ringCtx.textAlign='center'; ringCtx.textBaseline='middle';
- ringCtx.shadowColor='#69d9ff'; ringCtx.shadowBlur=34;
- ringCtx.lineWidth=4; ringCtx.strokeStyle='rgba(2,43,75,.72)';
- ringCtx.strokeText('KLIMAATIDEE',1024,256);
- ringCtx.fillStyle='#f4fcff';
- ringCtx.fillText('KLIMAATIDEE',1024,256);
- const ringTexture=new THREE.CanvasTexture(ringCanvas);
- ringTexture.colorSpace=THREE.SRGBColorSpace;
- ringTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ const flagCanvas=document.createElement('canvas');
+ flagCanvas.width=1600; flagCanvas.height=420;
+ const flagCtx=flagCanvas.getContext('2d');
+ const flagGrad=flagCtx.createLinearGradient(0,70,0,350);
+ flagGrad.addColorStop(0,'rgba(78,205,250,.10)');
+ flagGrad.addColorStop(.42,'rgba(37,161,222,.30)');
+ flagGrad.addColorStop(.58,'rgba(133,229,255,.42)');
+ flagGrad.addColorStop(1,'rgba(20,123,190,.12)');
+ flagCtx.fillStyle=flagGrad;
+ flagCtx.fillRect(0,0,1600,420);
+ const sheen=flagCtx.createLinearGradient(0,80,0,340);
+ sheen.addColorStop(0,'rgba(220,249,255,.30)');
+ sheen.addColorStop(.5,'rgba(255,255,255,.025)');
+ sheen.addColorStop(1,'rgba(0,35,65,.14)');
+ flagCtx.fillStyle=sheen; flagCtx.fillRect(0,70,1600,280);
+ flagCtx.font='800 190px Arial,sans-serif';
+ flagCtx.textAlign='center'; flagCtx.textBaseline='middle';
+ flagCtx.shadowColor='#69d9ff'; flagCtx.shadowBlur=30;
+ flagCtx.lineWidth=4; flagCtx.strokeStyle='rgba(2,43,75,.8)';
+ flagCtx.strokeText('KLIMAATIDEE',800,210);
+ flagCtx.fillStyle='#f4fcff'; flagCtx.fillText('KLIMAATIDEE',800,210);
 
- const brandBand=new THREE.Mesh(
-   new THREE.TorusGeometry(3.18,.27,18,280),
-   new THREE.MeshPhysicalMaterial({
-     map:ringTexture, color:0xffffff, transparent:true, opacity:.88,
-     side:THREE.FrontSide, roughness:.28, metalness:.18,
-     clearcoat:1, clearcoatRoughness:.2, depthWrite:false,
-     emissive:0x087bb8, emissiveIntensity:.22
-   })
- );
- brandBand.rotation.x=Math.PI/2;
- brandRing.add(brandBand);
+ const flagTexture=new THREE.CanvasTexture(flagCanvas);
+ flagTexture.colorSpace=THREE.SRGBColorSpace;
+ flagTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
 
- // Fine luminous guide rings reinforce the airflow silhouette without
- // replacing or obscuring the five sculpted fan vanes.
+ const uSteps=120, vSteps=16, flagPositions=[], flagUvs=[], flagIndices=[];
+ const flagRadius=3.18, flagArc=1.55, flagHeight=.92;
+ for(let i=0;i<=uSteps;i++){
+   const u=i/uSteps;
+   for(let j=0;j<=vSteps;j++){
+     const v=j/vSteps;
+     const angle=(u-.5)*flagArc;
+     flagPositions.push(flagRadius*Math.sin(angle),(v-.5)*flagHeight,flagRadius*Math.cos(angle));
+     flagUvs.push(u,v);
+   }
+ }
+ for(let i=0;i<uSteps;i++) for(let j=0;j<vSteps;j++){
+   const a=i*(vSteps+1)+j, b=a+vSteps+1;
+   flagIndices.push(a,b,a+1,b,b+1,a+1);
+ }
+ const flagGeometry=new THREE.BufferGeometry();
+ flagGeometry.setAttribute('position',new THREE.Float32BufferAttribute(flagPositions,3));
+ flagGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(flagUvs,2));
+ flagGeometry.setIndex(flagIndices); flagGeometry.computeVertexNormals();
+
+ const frontFlagMaterial=new THREE.MeshPhysicalMaterial({
+   map:flagTexture, transparent:true, opacity:.96, side:THREE.FrontSide,
+   roughness:.38, metalness:.16, clearcoat:1, clearcoatRoughness:.2,
+   depthWrite:false, emissive:0x087bb8, emissiveIntensity:.12
+ });
+ const backFlagMaterial=new THREE.MeshPhysicalMaterial({
+   color:0x1689bd, transparent:true, opacity:.22, side:THREE.BackSide,
+   roughness:.42, metalness:.12, clearcoat:.6, depthWrite:false
+ });
+ const flagFront=new THREE.Mesh(flagGeometry,frontFlagMaterial);
+ const flagBack=new THREE.Mesh(flagGeometry,backFlagMaterial);
+ brandRing.add(flagFront,flagBack);
+
  const guideMaterial=new THREE.MeshBasicMaterial({
    color:0x72dcff,transparent:true,opacity:.48,
    blending:THREE.AdditiveBlending,depthWrite:false
  });
  const guideRing=new THREE.Mesh(new THREE.TorusGeometry(3.48,.018,8,240),guideMaterial);
- guideRing.rotation.x=Math.PI/2;
- brandRing.add(guideRing);
+ guideRing.rotation.x=Math.PI/2; brandRing.add(guideRing);
  const innerGuide=guideRing.clone();
  innerGuide.scale.setScalar(.91);
  innerGuide.material=guideMaterial.clone();
- innerGuide.material.opacity=.26;
+ innerGuide.material.opacity=.24;
  brandRing.add(innerGuide);
+
+ function animateFlag(time){
+   const positions=flagGeometry.attributes.position;
+   for(let i=0;i<=uSteps;i++){
+     const u=i/uSteps;
+     for(let j=0;j<=vSteps;j++){
+       const v=j/vSteps, index=i*(vSteps+1)+j;
+       const angle=(u-.5)*flagArc;
+       const edgeFade=.28+.72*Math.sin(Math.PI*u);
+       const waveA=Math.sin(u*Math.PI*3.1-time*1.35+v*2.1)*.052*edgeFade;
+       const waveB=Math.sin(u*Math.PI*6.2-time*1.9)*.018;
+       const radius=flagRadius+waveA+waveB;
+       const vertical=(v-.5)*flagHeight+
+         Math.sin(u*Math.PI*3.2-time*1.45)*.045*edgeFade*Math.sin(v*Math.PI);
+       positions.setXYZ(index,radius*Math.sin(angle),vertical,radius*Math.cos(angle));
+     }
+   }
+   positions.needsUpdate=true; flagGeometry.computeVertexNormals();
+ }
 
  function place(){
    const w=window.innerWidth, h=window.innerHeight;
@@ -487,7 +528,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.m
    if(!reduced){
      rotor.rotation.y += .0021;
      // The complete Klimaatidee ring slowly orbits the five-blade fan.
-     brandRing.rotation.y += .0042;
+     brandRing.rotation.y += .006;\n     animateFlag(frame*.016);
      rotor.rotation.x = .18 + Math.sin(frame*.003)*.055;
      rotor.rotation.z = Math.sin(frame*.0017)*.035;
      frame++;
