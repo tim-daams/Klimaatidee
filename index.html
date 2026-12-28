@@ -279,6 +279,46 @@ footer{background:linear-gradient(110deg,#031b35,#053f62 65%,#004675)}
 }
 @media(prefers-reduced-motion:reduce){.product,.service-card,.btn{transition:none!important}}
 
+
+/* Subtiel 3D-windrooster als doorlopende achtergrondlaag */
+section:not(.hero){position:relative;isolation:isolate}
+section:not(.hero)::before{
+  content:"";position:absolute;z-index:0;pointer-events:none;
+  width:min(112vw,1120px);aspect-ratio:1;right:-28%;top:50%;
+  transform:translateY(-50%) perspective(1100px) rotateY(-24deg) rotateX(9deg);
+  border-radius:50%;
+  opacity:.14;
+  background:
+    radial-gradient(circle,transparent 0 17%,rgba(28,125,174,.22) 17.2% 17.5%,transparent 17.8% 29%,rgba(28,125,174,.19) 29.2% 29.5%,transparent 29.8% 42%,rgba(28,125,174,.24) 42.2% 42.5%,transparent 42.8% 55%,rgba(28,125,174,.20) 55.2% 55.5%,transparent 55.8% 68%,rgba(28,125,174,.22) 68.2% 68.5%,transparent 68.8%),
+    repeating-conic-gradient(from 0deg,rgba(18,112,160,.24) 0deg 1.1deg,transparent 1.1deg 15deg),
+    radial-gradient(circle at 36% 34%,rgba(255,255,255,.92),rgba(174,211,228,.22) 38%,rgba(20,103,148,.2) 70%,transparent 72%);
+  -webkit-mask-image:radial-gradient(circle,black 0 67%,transparent 72%);
+  mask-image:radial-gradient(circle,black 0 67%,transparent 72%);
+  animation:airflow-turn 105s linear infinite;
+}
+section:not(.hero)>.wrap{position:relative;z-index:1}
+.hero .wrap:before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  width:min(70vw,760px);aspect-ratio:1;right:-47%;top:50%;
+  transform:translateY(-50%) perspective(1000px) rotateY(-25deg) rotateX(8deg);
+  border-radius:50%;opacity:.13;
+  background:
+    radial-gradient(circle,transparent 0 18%,#8ed8f4 18.2% 18.5%,transparent 18.8% 31%,#8ed8f4 31.2% 31.5%,transparent 31.8% 45%,#8ed8f4 45.2% 45.5%,transparent 45.8% 59%,#8ed8f4 59.2% 59.5%,transparent 59.8%),
+    repeating-conic-gradient(from 0deg,#8ed8f4 0deg .8deg,transparent .8deg 15deg),
+    radial-gradient(circle at 35% 30%,#fff,#2c8bb4 65%,transparent 72%);
+  -webkit-mask-image:radial-gradient(circle,black 0 68%,transparent 73%);
+  mask-image:radial-gradient(circle,black 0 68%,transparent 73%);
+  animation:airflow-turn 105s linear infinite;
+}
+@keyframes airflow-turn{to{rotate:360deg}}
+@media(max-width:680px){
+  section:not(.hero)::before{width:145vw;right:-75%;opacity:.09;transform:translateY(-50%) perspective(900px) rotateY(-18deg) rotateX(7deg)}
+  .hero .wrap:before{width:105vw;right:-35%;top:auto;bottom:-48%;opacity:.10}
+}
+@media(prefers-reduced-motion:reduce){
+  section:not(.hero)::before,.hero .wrap:before{animation:none}
+}
+
 </style>
 </head>
 <body>
