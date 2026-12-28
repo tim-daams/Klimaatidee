@@ -491,7 +491,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.m
      const angle=(u-.5)*flagArc;
      const radius=flagRadius;
      flagPositions.push(radius*Math.sin(angle),(v-.5)*flagHeight,radius*Math.cos(angle));
-     flagUvs.push(u,1-v);
+     flagUvs.push(u,v);
    }
  }
  for(let i=0;i<uSteps;i++) for(let j=0;j<vSteps;j++){
