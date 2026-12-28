@@ -42,8 +42,9 @@ footer{background:#05263f;color:#c5d6e0;padding:30px 0}.foot{display:flex;align-
 .hero-brand-orbit:after{inset:17%;border-color:#d8f3ff55;transform:rotate(-28deg) scaleX(.72);border-radius:50%}
 .hero-brand-orbit .orbit-line{position:absolute;inset:-4%;border:1px solid #8ed8f44d;border-radius:50%;transform:rotate(32deg) scaleY(.42);animation:globe-orbit 24s linear infinite}
 .hero-brand-orbit .orbit-line:after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#a9eaff;box-shadow:0 0 18px 5px #55c8f4;top:50%;left:5%}
-.hero-brand-logo{position:relative;z-index:2;width:min(76%,270px);padding:13px 17px;background:#ffffffed;border:1px solid #ffffffa8;box-shadow:0 18px 55px #001c32a6,0 0 32px #53c9f45c;border-radius:5px}
-.hero-brand-logo img{width:100%;height:auto;object-fit:contain}
+.hero-brand-logo{position:relative;z-index:2;width:min(88%,320px);padding:0;background:transparent;border:0;box-shadow:none;border-radius:0}
+.hero-brand-logo img{width:100%;height:auto;object-fit:contain;filter:url(#logo-remove-white-bg) brightness(0) invert(1)}
+.foot-brand img{background:transparent;padding:0;border-radius:0;filter:url(#logo-remove-white-bg) brightness(0) invert(1)}
 @keyframes globe-orbit{to{transform:rotate(392deg) scaleY(.42)}}
 .brand-feature{position:relative;overflow:hidden}
 .brand-feature:after{content:"";position:absolute;width:390px;height:390px;right:-110px;top:-155px;border:1px solid #8ed8f42b;border-radius:50%;box-shadow:0 0 0 35px #8ed8f40a,0 0 0 75px #8ed8f408;pointer-events:none}
@@ -55,11 +56,12 @@ footer{background:#05263f;color:#c5d6e0;padding:30px 0}.foot{display:flex;align-
 .foot-brand img{width:150px;height:auto;max-height:70px;object-fit:contain;background:#fff;padding:7px 10px;border-radius:3px}
 .foot-brand span{font-size:11px;color:#c5d6e0;letter-spacing:.03em}
 @media(max-width:950px){.hero-brand-orbit{right:3%;width:240px;opacity:.88}}
-@media(max-width:680px){.hero-brand-orbit{width:175px;right:-32px;top:auto;bottom:25px;transform:none;opacity:.42}.hero-brand-logo{width:76%;padding:8px}.hero-brand-orbit .orbit-line{animation:none}.foot-brand img{width:130px}}
+@media(max-width:680px){.hero{min-height:690px}.hero-copy{padding:70px 0 255px}.hero-brand-orbit{width:250px;right:50%;margin-right:-125px;top:auto;bottom:18px;transform:none;opacity:1}.hero-brand-logo{width:88%;padding:0}.hero-brand-orbit:before{inset:1%}.hero-brand-orbit:after{inset:12%}.hero-brand-orbit .orbit-line{animation:none}.foot-brand img{width:145px}}
 @media(prefers-reduced-motion:reduce){.hero-brand-orbit .orbit-line{animation:none}}
 </style>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="logo-remove-white-bg" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -0.299 -0.587 -0.114 0 1"/></filter></svg>
 <div class="topline"><div class="wrap"><span>Persoonlijk advies · Vakkundige installatie · Betrouwbare service</span><span>Airconditioning voor thuis en bedrijf</span></div></div>
 <header><div class="wrap nav"><a class="brand" href="#home" aria-label="Klimaatidee home"><img class="brand-logo" src="klimaatidee-logo.png" alt="Klimaatidee Airconditioning"></a><button class="menu" id="menu" aria-label="Menu openen" aria-expanded="false">☰</button><nav class="links" id="links"><a href="#home">Home</a><a href="#airconditioners">Airconditioners</a><a href="#oplossingen">Oplossingen</a><a href="#keuzehulp">Keuzehulp</a><a href="#diensten">Service</a><a href="#over-ons">Over ons</a><a href="#contact">Contact</a></nav><a class="btn" href="#contact">Offerte aanvragen <span>→</span></a></div></header>
 <main>
