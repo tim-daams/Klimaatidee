@@ -474,6 +474,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.m
  function animate(){
    if(!reduced){
      rotor.rotation.y += .0021;
+     // Counter-rotate the horizontal brand ring so its orbit reads clockwise
+     // relative to the airflow rotor from the viewer's perspective.
+     brandRing.rotation.y -= .0042;
      rotor.rotation.x = .18 + Math.sin(frame*.003)*.055;
      rotor.rotation.z = Math.sin(frame*.0017)*.035;
      frame++;
