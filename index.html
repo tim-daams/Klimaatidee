@@ -279,9 +279,21 @@ footer{background:linear-gradient(110deg,#031b35,#053f62 65%,#004675)}
 }
 @media(prefers-reduced-motion:reduce){.product,.service-card,.btn{transition:none!important}}
 
+
+/* 3D airflow signature — experimental background for the wild-idea preview */
+#airflow3d{
+ position:fixed;inset:0;width:100%;height:100%;z-index:4;
+ pointer-events:none;opacity:.15;mix-blend-mode:screen;
+}
+@media(max-width:680px){#airflow3d{opacity:.09}}
+@media(prefers-reduced-motion:reduce){#airflow3d{opacity:.07}}
+
 </style>
 </head>
 <body>
+
+<canvas id="airflow3d" aria-hidden="true"></canvas>
+
 <svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden"><defs><filter id="logo-remove-white-bg" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -0.299 -0.587 -0.114 0 1"/></filter></defs></svg>
 <div class="topline"><div class="wrap"><span>Persoonlijk advies · Vakkundige installatie · Betrouwbare service</span><span>Airconditioning voor thuis en bedrijf</span></div></div>
 <header><div class="wrap nav"><a class="brand" href="#home" aria-label="Klimaatidee home"><img class="brand-logo" src="klimaatidee-logo.png" alt="Klimaatidee Airconditioning"></a><button class="menu" id="menu" aria-label="Menu openen" aria-expanded="false">☰</button><nav class="links" id="links"><a href="#home">Home</a><a href="#airconditioners">Airconditioners</a><a href="#oplossingen">Oplossingen</a><a href="#keuzehulp">Keuzehulp</a><a href="#diensten">Service</a><a href="#over-ons">Over ons</a><a href="#contact">Contact</a></nav><a class="btn" href="#contact">Offerte aanvragen <span>→</span></a></div></header>
@@ -327,4 +339,108 @@ const menu=document.getElementById('menu'),links=document.getElementById('links'
 document.getElementById('choiceForm').addEventListener('submit',e=>{e.preventDefault();const room=document.getElementById('roomType').value;const size=document.getElementById('roomSize').value;const use=document.getElementById('useType').value;const sun=document.getElementById('sunType').value;let advice='';if(room==='Meerdere ruimtes'){advice='Laat de indeling en gewenste regeling per kamer beoordelen. Een multi-splitopstelling kan het onderzoeken waard zijn.';}else if(room==='Slaapkamer'){advice='Besteed extra aandacht aan geluidsniveau, de plaats van de binnenunit en het vermijden van directe luchtstroom op het bed.';}else if(room==='Kantoor of praktijk'||room==='Winkel of bedrijfsruimte'){advice='Neem bezetting, apparatuur, openingstijden en eventuele warmtebronnen mee in de beoordeling.';}else{advice='Let op de open verbinding met andere ruimtes, de plaats van de binnenunit en de gewenste luchtverdeling.';}const result=document.getElementById('choiceResult');result.innerHTML='<span class="result-tag">Jouw eerste inventarisatie</span><h3>Dit weten we over jouw situatie</h3><ul><li><strong>Ruimte:</strong> '+room+'</li><li><strong>Oppervlakte:</strong> '+size+'</li><li><strong>Gebruik:</strong> '+use+'</li><li><strong>Zonbelasting:</strong> '+sun+'</li></ul><p>'+advice+'</p><p>Voor een passend voorstel zijn ook isolatie, plafondhoogte, glasoppervlak, warmtebronnen en de mogelijke leidingroute belangrijk.</p><p class="helper-note">Dit is een eerste inventarisatie, geen berekening van koelvermogen of definitieve productaanbeveling. Deel deze gegevens met Klimaatidee voor persoonlijk advies.</p><button class="btn" type="button" id="sendChoice">Gebruik dit in mijn aanvraag →</button>';document.getElementById('sendChoice').addEventListener('click',()=>{const msg='Mijn situatie via de keuzehulp:\\nRuimte: '+room+'\\nOppervlakte: '+size+'\\nGewenst gebruik: '+use+'\\nZonlicht: '+sun+'\\n\\nGraag ontvang ik advies over een passende oplossing.';document.getElementById('bericht').value=msg;document.getElementById('contact').scrollIntoView({behavior:'smooth'});});});
 document.getElementById('contactForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);const body=['Naam: '+f.get('naam'),'Telefoon: '+f.get('telefoon'),'E-mail: '+f.get('email'),'Onderwerp: '+f.get('onderwerp'),'Bericht: '+f.get('bericht')].join('\n');location.href='mailto:info@klimaatidee.nl?subject='+encodeURIComponent('Aanvraag via Klimaatidee.nl')+'&body='+encodeURIComponent(body)});
 </script>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
+
+(() => {
+ const canvas = document.getElementById('airflow3d');
+ if (!canvas || !window.WebGLRenderingContext) return;
+
+ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true, powerPreference:'low-power'});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+ renderer.setSize(window.innerWidth, window.innerHeight, false);
+ renderer.setClearColor(0x000000, 0);
+ renderer.outputColorSpace = THREE.SRGBColorSpace;
+ renderer.toneMapping = THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure = 1.15;
+
+ const scene = new THREE.Scene();
+ const camera = new THREE.PerspectiveCamera(34, window.innerWidth/window.innerHeight, .1, 100);
+ camera.position.set(0,0,10);
+
+ scene.add(new THREE.AmbientLight(0xb9e8ff, 1.65));
+ const key = new THREE.DirectionalLight(0xffffff, 3.2);
+ key.position.set(-3,4,6); scene.add(key);
+ const rim = new THREE.PointLight(0x29b9f1, 18, 18);
+ rim.position.set(4,-2,3); scene.add(rim);
+ const cool = new THREE.PointLight(0x0b5b9b, 12, 16);
+ cool.position.set(-4,-3,-2); scene.add(cool);
+
+ const rotor = new THREE.Group();
+ scene.add(rotor);
+
+ // Five curved, tapered airflow vanes echo the sweeping forms in the original logo.
+ const colors = [0x087bb8,0x24a8dc,0x78d5f4,0x0c5d98,0x9be5fb];
+ for(let blade=0; blade<5; blade++){
+   const positions=[], indices=[], uSteps=72, vSteps=10;
+   const start=blade*Math.PI*2/5;
+   for(let i=0;i<=uSteps;i++){
+     const u=i/uSteps;
+     const phi=0.16*Math.PI + u*0.68*Math.PI;
+     const center=start + u*1.72 + 0.22*Math.sin(u*Math.PI*2 + blade*.45);
+     const width=(0.12 + 0.22*Math.sin(Math.PI*u))*(0.78 + .22*Math.sin(Math.PI*u));
+     for(let j=0;j<=vSteps;j++){
+       const v=j/vSteps-.5;
+       const theta=center + v*width;
+       const r=2.45 + .12*Math.sin(u*Math.PI*2+blade*.7) + .09*Math.cos(v*Math.PI);
+       const x=r*Math.sin(phi)*Math.cos(theta);
+       const y=r*Math.cos(phi);
+       const z=r*Math.sin(phi)*Math.sin(theta);
+       positions.push(x,y,z);
+     }
+   }
+   for(let i=0;i<uSteps;i++) for(let j=0;j<vSteps;j++){
+     const a=i*(vSteps+1)+j, b=a+vSteps+1;
+     indices.push(a,b,a+1,b,b+1,a+1);
+   }
+   const geo=new THREE.BufferGeometry();
+   geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+   geo.setIndex(indices); geo.computeVertexNormals();
+   const mat=new THREE.MeshPhysicalMaterial({
+     color:colors[blade], metalness:.62, roughness:.24,
+     clearcoat:1, clearcoatRoughness:.18,
+     side:THREE.DoubleSide, transparent:true, opacity:.88
+   });
+   rotor.add(new THREE.Mesh(geo,mat));
+ }
+
+ const coreGeo=new THREE.SphereGeometry(.24,32,24);
+ const coreMat=new THREE.MeshStandardMaterial({color:0xc9f2ff,metalness:.65,roughness:.18,emissive:0x0b4f78,emissiveIntensity:.35});
+ const core=new THREE.Mesh(coreGeo,coreMat); rotor.add(core);
+
+ const halo=new THREE.Mesh(
+   new THREE.TorusGeometry(2.72,.012,8,180),
+   new THREE.MeshBasicMaterial({color:0x57c7f1,transparent:true,opacity:.35})
+ );
+ halo.rotation.set(.85,.2,.3); rotor.add(halo);
+ const halo2=halo.clone(); halo2.scale.set(.82,1.08,.82); halo2.rotation.set(1.25,.65,-.3); rotor.add(halo2);
+
+ function place(){
+   const w=window.innerWidth, h=window.innerHeight;
+   camera.aspect=w/h; camera.updateProjectionMatrix();
+   renderer.setSize(w,h,false);
+   const mobile=w<680;
+   rotor.scale.setScalar(mobile?.72:(w<1100?.88:1.12));
+   rotor.position.set(mobile?1.7:2.55, mobile?-.15:.05, -1.0);
+ }
+ place();
+ window.addEventListener('resize',place,{passive:true});
+
+ let frame=0;
+ function animate(){
+   if(!reduced){
+     rotor.rotation.y += .0017;
+     rotor.rotation.x = .18 + Math.sin(frame*.003)*.055;
+     rotor.rotation.z = Math.sin(frame*.0017)*.035;
+     frame++;
+   }
+   renderer.render(scene,camera);
+   if(!reduced) requestAnimationFrame(animate);
+ }
+ animate();
+})();
+</script>
+
 </body></html>
