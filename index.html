@@ -478,17 +478,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.m
  flagTexture.colorSpace=THREE.SRGBColorSpace;
  flagTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
 
- // The reverse face uses a horizontally flipped copy, so the lettering
- // stays readable from either side as the banner travels around the fan.
- const reverseCanvas=document.createElement('canvas');
- reverseCanvas.width=flagCanvas.width; reverseCanvas.height=flagCanvas.height;
- const reverseCtx=reverseCanvas.getContext('2d');
- reverseCtx.translate(reverseCanvas.width,0);
- reverseCtx.scale(-1,1);
- reverseCtx.drawImage(flagCanvas,0,0);
- const reverseTexture=new THREE.CanvasTexture(reverseCanvas);
- reverseTexture.colorSpace=THREE.SRGBColorSpace;
- reverseTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ // The reverse face is deliberately plain: the flag has one readable
+ // branded side only. No mirrored or upside-down lettering can show
+ // through the transparent airflow rotor from the opposite side.
 
  const uSteps=100, vSteps=14, flagPositions=[], flagUvs=[], flagIndices=[];
  const flagRadius=3.12, flagArc=2.18, flagHeight=1.02;
@@ -518,8 +510,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.m
    depthWrite:false
  });
  const backFlagMaterial=new THREE.MeshPhysicalMaterial({
-   map:reverseTexture, transparent:true, side:THREE.BackSide,
-   roughness:.78, metalness:.04, clearcoat:.18,
+   color:0x07517f, transparent:true, opacity:.94, side:THREE.BackSide,
+   roughness:.82, metalness:.04, clearcoat:.12,
    depthWrite:false
  });
  const flagFront=new THREE.Mesh(flagGeometry,frontFlagMaterial);
