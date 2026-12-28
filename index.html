@@ -417,80 +417,135 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.m
  halo.rotation.set(.85,.2,.3); rotor.add(halo);
  const halo2=halo.clone(); halo2.scale.set(.82,1.08,.82); halo2.rotation.set(1.25,.65,-.3); rotor.add(halo2);
 
- // One readable 3D word travels around a horizontal orbit.
- // A single camera-facing sprite keeps KLIMAATIDEE readable (never mirrored)
- // while its position circles the airflow rotor in the XZ plane.
+ // A curved 3D fabric banner wraps around the airflow rotor.
+ // It follows the circular XZ path and ripples gently like a real flag.
  const brandRing = new THREE.Group();
  rotor.add(brandRing);
- const wordCanvas = document.createElement('canvas');
- wordCanvas.width = 1600; wordCanvas.height = 420;
- const wordCtx = wordCanvas.getContext('2d');
 
- // A single flowing banner carries the complete word around the rotor.
- // The gently waved top and bottom edges make it read as a flag, not a flat label.
- const flag = new Path2D();
- flag.moveTo(55,105);
- flag.bezierCurveTo(410,72,760,140,1110,92);
- flag.quadraticCurveTo(1320,68,1545,112);
- flag.lineTo(1518,305);
- flag.bezierCurveTo(1190,268,850,344,520,292);
- flag.quadraticCurveTo(265,260,55,302);
- flag.closePath();
- wordCtx.save();
- wordCtx.shadowColor = 'rgba(0,12,30,.42)';
- wordCtx.shadowBlur = 28; wordCtx.shadowOffsetY = 16;
- const flagGradient = wordCtx.createLinearGradient(0,70,0,340);
- flagGradient.addColorStop(0,'rgba(8,83,133,.96)');
- flagGradient.addColorStop(.48,'rgba(8,125,183,.94)');
- flagGradient.addColorStop(1,'rgba(4,48,86,.97)');
- wordCtx.fillStyle = flagGradient;
- wordCtx.fill(flag);
- wordCtx.restore();
+ const flagCanvas = document.createElement('canvas');
+ flagCanvas.width = 1600; flagCanvas.height = 420;
+ const flagCtx = flagCanvas.getContext('2d');
 
- // Soft fabric sheen and flowing folds.
- wordCtx.save();
- wordCtx.clip(flag);
- const sheen = wordCtx.createLinearGradient(0,90,0,330);
- sheen.addColorStop(0,'rgba(183,235,255,.32)');
- sheen.addColorStop(.38,'rgba(255,255,255,.025)');
- sheen.addColorStop(1,'rgba(0,12,35,.28)');
- wordCtx.fillStyle = sheen; wordCtx.fillRect(40,65,1520,300);
- for(let i=0;i<9;i++){
-   const x=90+i*175;
-   wordCtx.beginPath();
-   wordCtx.moveTo(x,75);
-   wordCtx.bezierCurveTo(x+65,155,x-35,245,x+35,335);
-   wordCtx.strokeStyle=i%2?'rgba(210,245,255,.075)':'rgba(0,20,45,.13)';
-   wordCtx.lineWidth=28; wordCtx.stroke();
+ const flagShape = new Path2D();
+ flagShape.moveTo(55,105);
+ flagShape.bezierCurveTo(410,72,760,140,1110,92);
+ flagShape.quadraticCurveTo(1320,68,1545,112);
+ flagShape.lineTo(1518,305);
+ flagShape.bezierCurveTo(1190,268,850,344,520,292);
+ flagShape.quadraticCurveTo(265,260,55,302);
+ flagShape.closePath();
+
+ flagCtx.save();
+ flagCtx.shadowColor='rgba(0,12,30,.4)';
+ flagCtx.shadowBlur=26; flagCtx.shadowOffsetY=14;
+ const flagGradient=flagCtx.createLinearGradient(0,70,0,340);
+ flagGradient.addColorStop(0,'rgba(8,83,133,.98)');
+ flagGradient.addColorStop(.48,'rgba(8,125,183,.98)');
+ flagGradient.addColorStop(1,'rgba(4,48,86,.98)');
+ flagCtx.fillStyle=flagGradient; flagCtx.fill(flagShape);
+ flagCtx.restore();
+
+ flagCtx.save();
+ flagCtx.clip(flagShape);
+ const sheen=flagCtx.createLinearGradient(0,85,0,340);
+ sheen.addColorStop(0,'rgba(183,235,255,.34)');
+ sheen.addColorStop(.4,'rgba(255,255,255,.035)');
+ sheen.addColorStop(1,'rgba(0,12,35,.3)');
+ flagCtx.fillStyle=sheen; flagCtx.fillRect(40,65,1520,300);
+ for(let i=0;i<10;i++){
+   const x=75+i*165;
+   flagCtx.beginPath();
+   flagCtx.moveTo(x,65);
+   flagCtx.bezierCurveTo(x+70,150,x-35,245,x+40,345);
+   flagCtx.strokeStyle=i%2?'rgba(210,245,255,.09)':'rgba(0,20,45,.15)';
+   flagCtx.lineWidth=25; flagCtx.stroke();
  }
- wordCtx.restore();
+ flagCtx.restore();
 
- // Fine illuminated stitching gives the banner a finished edge.
- wordCtx.beginPath();
- wordCtx.moveTo(55,105); wordCtx.bezierCurveTo(410,72,760,140,1110,92); wordCtx.quadraticCurveTo(1320,68,1545,112);
- wordCtx.moveTo(55,302); wordCtx.bezierCurveTo(265,260,520,292,850,315); wordCtx.bezierCurveTo(1190,268,1320,280,1518,305);
- wordCtx.strokeStyle='rgba(190,239,255,.65)'; wordCtx.lineWidth=5; wordCtx.stroke();
+ flagCtx.beginPath();
+ flagCtx.moveTo(55,105); flagCtx.bezierCurveTo(410,72,760,140,1110,92); flagCtx.quadraticCurveTo(1320,68,1545,112);
+ flagCtx.moveTo(55,302); flagCtx.bezierCurveTo(265,260,520,292,850,315); flagCtx.bezierCurveTo(1190,268,1320,280,1518,305);
+ flagCtx.strokeStyle='rgba(190,239,255,.7)'; flagCtx.lineWidth=5; flagCtx.stroke();
 
- wordCtx.font = '800 190px Arial, sans-serif';
- wordCtx.textAlign = 'center'; wordCtx.textBaseline = 'middle';
- wordCtx.shadowColor = '#7bdcff'; wordCtx.shadowBlur = 24;
- wordCtx.lineWidth = 3; wordCtx.strokeStyle = 'rgba(3,43,75,.7)';
- wordCtx.strokeText('KLIMAATIDEE',800,207);
- wordCtx.fillStyle = '#f1fbff';
- wordCtx.fillText('KLIMAATIDEE',800,207);
- const wordTexture = new THREE.CanvasTexture(wordCanvas);
- wordTexture.colorSpace = THREE.SRGBColorSpace;
- const wordMaterial = new THREE.SpriteMaterial({
-   map:wordTexture, transparent:true, depthWrite:false,
-   depthTest:false, blending:THREE.NormalBlending
+ flagCtx.font='800 190px Arial,sans-serif';
+ flagCtx.textAlign='center'; flagCtx.textBaseline='middle';
+ flagCtx.shadowColor='#7bdcff'; flagCtx.shadowBlur=24;
+ flagCtx.lineWidth=3; flagCtx.strokeStyle='rgba(3,43,75,.8)';
+ flagCtx.strokeText('KLIMAATIDEE',800,207);
+ flagCtx.fillStyle='#f1fbff'; flagCtx.fillText('KLIMAATIDEE',800,207);
+
+ const flagTexture=new THREE.CanvasTexture(flagCanvas);
+ flagTexture.colorSpace=THREE.SRGBColorSpace;
+ flagTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
+
+ // The reverse face uses a horizontally flipped copy, so the lettering
+ // stays readable from either side as the banner travels around the fan.
+ const reverseCanvas=document.createElement('canvas');
+ reverseCanvas.width=flagCanvas.width; reverseCanvas.height=flagCanvas.height;
+ const reverseCtx=reverseCanvas.getContext('2d');
+ reverseCtx.translate(reverseCanvas.width,0);
+ reverseCtx.scale(-1,1);
+ reverseCtx.drawImage(flagCanvas,0,0);
+ const reverseTexture=new THREE.CanvasTexture(reverseCanvas);
+ reverseTexture.colorSpace=THREE.SRGBColorSpace;
+ reverseTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
+
+ const uSteps=100, vSteps=14, flagPositions=[], flagUvs=[], flagIndices=[];
+ const flagRadius=3.12, flagArc=2.18, flagHeight=1.02;
+ for(let i=0;i<=uSteps;i++){
+   const u=i/uSteps;
+   for(let j=0;j<=vSteps;j++){
+     const v=j/vSteps;
+     const angle=(u-.5)*flagArc;
+     const radius=flagRadius;
+     flagPositions.push(radius*Math.sin(angle),(v-.5)*flagHeight,radius*Math.cos(angle));
+     flagUvs.push(u,1-v);
+   }
+ }
+ for(let i=0;i<uSteps;i++) for(let j=0;j<vSteps;j++){
+   const a=i*(vSteps+1)+j, b=a+vSteps+1;
+   flagIndices.push(a,b,a+1,b,b+1,a+1);
+ }
+ const flagGeometry=new THREE.BufferGeometry();
+ flagGeometry.setAttribute('position',new THREE.Float32BufferAttribute(flagPositions,3));
+ flagGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(flagUvs,2));
+ flagGeometry.setIndex(flagIndices);
+ flagGeometry.computeVertexNormals();
+
+ const frontFlagMaterial=new THREE.MeshPhysicalMaterial({
+   map:flagTexture, transparent:true, side:THREE.FrontSide,
+   roughness:.72, metalness:.08, clearcoat:.25, clearcoatRoughness:.5,
+   depthWrite:false
  });
- const wordSprite = new THREE.Sprite(wordMaterial);
- wordSprite.scale.set(3.9,1.02,1);
- const orbitRadius = 3.38;
- brandRing.add(wordSprite);
- // Start at the front of the orbit; the full word moves as one object.
- brandRing.rotation.y = 0;
- wordSprite.position.set(0,.12,orbitRadius);
+ const backFlagMaterial=new THREE.MeshPhysicalMaterial({
+   map:reverseTexture, transparent:true, side:THREE.BackSide,
+   roughness:.78, metalness:.04, clearcoat:.18,
+   depthWrite:false
+ });
+ const flagFront=new THREE.Mesh(flagGeometry,frontFlagMaterial);
+ const flagBack=new THREE.Mesh(flagGeometry,backFlagMaterial);
+ brandRing.add(flagFront,flagBack);
+ brandRing.rotation.y=0;
+
+ function animateFlag(time){
+   const positions=flagGeometry.attributes.position;
+   for(let i=0;i<=uSteps;i++){
+     const u=i/uSteps;
+     for(let j=0;j<=vSteps;j++){
+       const v=j/vSteps;
+       const index=i*(vSteps+1)+j;
+       const angle=(u-.5)*flagArc;
+       const edgeFade=.28+.72*Math.sin(Math.PI*u);
+       const waveA=Math.sin(u* Math.PI*3.1-time*1.35 + v*2.1)*.105*edgeFade;
+       const waveB=Math.sin(u*Math.PI*6.2-time*1.9)*.035;
+       const radius=flagRadius+waveA+waveB;
+       const vertical=(v-.5)*flagHeight + Math.sin(u*Math.PI*3.2-time*1.45)*.13*edgeFade*Math.sin(v*Math.PI);
+       positions.setXYZ(index,radius*Math.sin(angle),vertical,radius*Math.cos(angle));
+     }
+   }
+   positions.needsUpdate=true;
+   flagGeometry.computeVertexNormals();
+ }
 
  function place(){
    const w=window.innerWidth, h=window.innerHeight;
@@ -507,9 +562,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.m
  function animate(){
    if(!reduced){
      rotor.rotation.y += .0021;
-     // Rotate the horizontal brand ring in the opposite direction so its orbit reads clockwise
-     // relative to the airflow rotor from the viewer's perspective.
+     // The complete fabric banner circles the rotor in the chosen direction.
      brandRing.rotation.y += .0042;
+     animateFlag(frame*.016);
      rotor.rotation.x = .18 + Math.sin(frame*.003)*.055;
      rotor.rotation.z = Math.sin(frame*.0017)*.035;
      frame++;
