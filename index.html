@@ -450,9 +450,11 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.m
    const sprite = new THREE.Sprite(material);
    const angle = (cursor + g.width/2) / totalWidth * Math.PI*2 - Math.PI/2;
    const radius = 3.38;
-   sprite.position.set(Math.cos(angle)*radius,Math.sin(angle)*radius,.16);
+   // Lay the lettering on a horizontal orbit (XZ plane), like a ring
+   // circling around the fan rather than a vertical wheel.
+   sprite.position.set(Math.cos(angle)*radius,.12,Math.sin(angle)*radius);
    sprite.scale.set(.42 + .12*(g.width/112),.42,1);
-   sprite.rotation.z = angle + Math.PI/2;
+   sprite.rotation.z = 0;
    brandRing.add(sprite);
    cursor += g.width;
  });
