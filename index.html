@@ -483,7 +483,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.m
  // through the transparent airflow rotor from the opposite side.
 
  const uSteps=100, vSteps=14, flagPositions=[], flagUvs=[], flagIndices=[];
- const flagRadius=3.12, flagArc=2.18, flagHeight=1.02;
+ const flagRadius=3.22, flagArc=1.48, flagHeight=1.02;
  for(let i=0;i<=uSteps;i++){
    const u=i/uSteps;
    for(let j=0;j<=vSteps;j++){
@@ -528,10 +528,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.m
        const index=i*(vSteps+1)+j;
        const angle=(u-.5)*flagArc;
        const edgeFade=.28+.72*Math.sin(Math.PI*u);
-       const waveA=Math.sin(u* Math.PI*3.1-time*1.35 + v*2.1)*.105*edgeFade;
-       const waveB=Math.sin(u*Math.PI*6.2-time*1.9)*.035;
+       const waveA=Math.sin(u* Math.PI*3.1-time*1.35 + v*2.1)*.052*edgeFade;
+       const waveB=Math.sin(u*Math.PI*6.2-time*1.9)*.018;
        const radius=flagRadius+waveA+waveB;
-       const vertical=(v-.5)*flagHeight + Math.sin(u*Math.PI*3.2-time*1.45)*.13*edgeFade*Math.sin(v*Math.PI);
+       const vertical=(v-.5)*flagHeight + Math.sin(u*Math.PI*3.2-time*1.45)*.065*edgeFade*Math.sin(v*Math.PI);
        positions.setXYZ(index,radius*Math.sin(angle),vertical,radius*Math.cos(angle));
      }
    }
